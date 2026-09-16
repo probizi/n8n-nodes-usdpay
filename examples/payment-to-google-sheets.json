@@ -1,0 +1,46 @@
+{
+  "name": "Update Google Sheets when a USDT payment is received",
+  "nodes": [
+    {
+      "parameters": { "event": "invoice.paid" },
+      "id": "usdpay-trigger",
+      "name": "USDPAY Invoice Paid",
+      "type": "n8n-nodes-usdpay.usdpayTrigger",
+      "typeVersion": 1,
+      "position": [0, 0],
+      "webhookId": "replace-after-import"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": { "__rl": true, "mode": "list", "value": "" },
+        "sheetName": { "__rl": true, "mode": "list", "value": "" },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "invoiceId": "={{ $json.invoice.id }}",
+            "orderId": "={{ $json.invoice.orderId }}",
+            "status": "={{ $json.invoice.status }}",
+            "amount": "={{ $json.invoice.exactAmount }}",
+            "network": "={{ $json.invoice.network }}",
+            "transaction": "={{ $json.invoice.txHash }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "google-sheets",
+      "name": "Append Payment Row",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [280, 0]
+    }
+  ],
+  "connections": {
+    "USDPAY Invoice Paid": { "main": [[{ "node": "Append Payment Row", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "versionId": "e278fd38-fca3-4116-9a64-9d78db0ce3ce",
+  "meta": { "templateCredsSetupCompleted": false },
+  "tags": []
+}

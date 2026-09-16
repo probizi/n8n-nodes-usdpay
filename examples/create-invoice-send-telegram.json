@@ -1,0 +1,66 @@
+{
+  "name": "Create a USDT invoice and send the payment link via Telegram",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "When clicking Execute workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "order-id", "name": "orderId", "value": "ORDER-1042", "type": "string" },
+            { "id": "amount", "name": "amount", "value": "1.00", "type": "string" },
+            { "id": "chat-id", "name": "chatId", "value": "", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "order",
+      "name": "Example Order",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "resource": "invoice",
+        "operation": "create",
+        "amount": "={{ $json.amount }}",
+        "idempotencyKey": "={{ $json.orderId + '-create' }}",
+        "additionalFields": { "orderId": "={{ $json.orderId }}" }
+      },
+      "id": "create-invoice",
+      "name": "Create USDPAY Invoice",
+      "type": "n8n-nodes-usdpay.usdpay",
+      "typeVersion": 1,
+      "position": [500, 0]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Example Order').item.json.chatId }}",
+        "text": "={{ 'Pay with USDT: ' + $json.checkoutUrl }}",
+        "additionalFields": {}
+      },
+      "id": "telegram",
+      "name": "Send Checkout Link",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [760, 0]
+    }
+  ],
+  "connections": {
+    "When clicking Execute workflow": { "main": [[{ "node": "Example Order", "type": "main", "index": 0 }]] },
+    "Example Order": { "main": [[{ "node": "Create USDPAY Invoice", "type": "main", "index": 0 }]] },
+    "Create USDPAY Invoice": { "main": [[{ "node": "Send Checkout Link", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "versionId": "2aa13bb7-45ec-4b40-8b7a-2b58894428f1",
+  "meta": { "templateCredsSetupCompleted": false },
+  "tags": []
+}

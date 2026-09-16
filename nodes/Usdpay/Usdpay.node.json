@@ -1,0 +1,14 @@
+{
+	"node": "n8n-nodes-usdpay",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Finance & Accounting"],
+	"resources": {
+		"credentialDocumentation": [
+			{ "url": "https://github.com/probizi/n8n-nodes-usdpay#credentials" }
+		],
+		"primaryDocumentation": [
+			{ "url": "https://usdpay.me/integrations/n8n" }
+		]
+	}
+}

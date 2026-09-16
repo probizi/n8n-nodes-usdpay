@@ -1,0 +1,36 @@
+{
+  "name": "Send an email after a USDT payment is confirmed",
+  "nodes": [
+    {
+      "parameters": { "event": "invoice.paid" },
+      "id": "usdpay-trigger",
+      "name": "USDPAY Invoice Paid",
+      "type": "n8n-nodes-usdpay.usdpayTrigger",
+      "typeVersion": 1,
+      "position": [0, 0],
+      "webhookId": "replace-after-import"
+    },
+    {
+      "parameters": {
+        "sendTo": "customer@example.com",
+        "subject": "={{ 'Payment confirmed for ' + $json.invoice.orderId }}",
+        "emailType": "text",
+        "message": "={{ 'We received ' + $json.invoice.exactAmount + ' USDT on ' + $json.invoice.network + '. Transaction: ' + $json.invoice.txHash }}",
+        "options": {}
+      },
+      "id": "gmail",
+      "name": "Send Payment Confirmation",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [280, 0]
+    }
+  ],
+  "connections": {
+    "USDPAY Invoice Paid": { "main": [[{ "node": "Send Payment Confirmation", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "versionId": "91bcf3c2-1c87-4722-a2a1-58d7957be907",
+  "meta": { "templateCredsSetupCompleted": false },
+  "tags": []
+}
